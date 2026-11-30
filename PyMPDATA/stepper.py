@@ -262,7 +262,7 @@ def make_step_impl(
                             )
                             # note: in libmpdata++, the oscillatory advector from prev iter is used
                             nonoscillatory_correction(
-                                traversals_data, advector_nonos, beta
+                                traversals_data, advector_nonos, beta, advectee
                             )
                             flux_subsequent(
                                 traversals_data, flux, advectee, advector_nonos

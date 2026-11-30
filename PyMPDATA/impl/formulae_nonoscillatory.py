@@ -280,7 +280,7 @@ def make_correction(options, traversals):
     if not options.nonoscillatory:
 
         @numba.njit(**options.jit_flags)
-        def apply(_, __, ___):
+        def apply(_, __, ___, ____):
             return
 
     else:
@@ -289,7 +289,12 @@ def make_correction(options, traversals):
 
         formulae = tuple(
             (
-                __make_correction(options.jit_flags, idx.ats[i], idx.atv[i])
+                __make_correction(
+                    options.jit_flags,
+                    idx.ats[i],
+                    idx.atv[i],
+                    infinite_gauge=options.infinite_gauge,
+                )
                 if idx.ats[i] is not None
                 else None
             )
@@ -297,8 +302,7 @@ def make_correction(options, traversals):
         )
 
         @numba.njit(**options.jit_flags)
-        def apply(traversals_data, g_c_corr, beta):
-            null_scalfield, null_scalfield_bc = traversals_data.null_scalar_field
+        def apply(traversals_data, g_c_corr, beta, psi):
             return apply_vector(
                 *formulae,
                 *g_c_corr.field,
@@ -306,22 +310,36 @@ def make_correction(options, traversals):
                 beta.bc,
                 *g_c_corr.field,
                 g_c_corr.bc,
-                *null_scalfield,
-                null_scalfield_bc,
+                *psi.field,
+                psi.bc,
                 traversals_data.buffer
             )
 
     return apply
 
 
-def __make_correction(jit_flags, ats, atv):
+def __make_correction(jit_flags, ats, atv, *, infinite_gauge):
     @numba.njit(**jit_flags)
-    def correction(beta, g_c, _):
+    def correction(beta, g_c, psi):
         beta_down = (beta[META_AND_DATA_META], beta[META_AND_DATA_DATA].real)
         beta_up = (beta[META_AND_DATA_META], beta[META_AND_DATA_DATA].imag)
         val_1 = min(1, ats(*beta_down, 0), ats(*beta_up, 1))
         val_2 = min(1, ats(*beta_up, 0), ats(*beta_down, 1))
         val_3 = atv(*g_c, +0.5)
-        return (val_3 + np.abs(val_3)) / 2 * val_1 + (val_3 - np.abs(val_3)) / 2 * val_2
+        coeff_pos = val_1
+        coeff_neg = val_2
+        if not infinite_gauge:
+            # the beta pair has to match the direction of the flux, i.e. the sign
+            # of the velocity times the sign of the upwind psi value, hence the
+            # swap for negative psi (as in the variable-sign-signal variant
+            # of the nonoscillatory option in libmpdata++); with infinite gauge,
+            # the corrective fluxes have the sign of the velocity
+            if ats(*psi, 0) < 0:
+                coeff_pos = val_2
+            if ats(*psi, 1) < 0:
+                coeff_neg = val_1
+        return (val_3 + np.abs(val_3)) / 2 * coeff_pos + (
+            val_3 - np.abs(val_3)
+        ) / 2 * coeff_neg
 
     return correction
