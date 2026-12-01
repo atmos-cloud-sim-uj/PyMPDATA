@@ -175,6 +175,12 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - if: matrix.platform == "macos-15-intel"
+        run: |
+          brew install llvm@15
+          export LLVM_CONFIG=$(brew --prefix llvm@15)/bin/llvm-config
+          # this is necessary as there are no wheels for llvmlite on intel macs
+
       - run: python -m pip install $PIP_INSTALL_ARGS -e .[tests] -e ./examples
       - run: python -m pip install $PIP_INSTALL_ARGS -r tests/devops_tests/requirements.txt
       - if: matrix.platform == 'ubuntu-latest'
