@@ -28,7 +28,7 @@ classifiers = [
         "Topic :: Scientific/Engineering :: Physics"
 ]
 dependencies = [
-    "numba<0.57.0",
+    "numba",
     "numpy",
     "numba_mpi>=0.30",
     "PyMPDATA",
