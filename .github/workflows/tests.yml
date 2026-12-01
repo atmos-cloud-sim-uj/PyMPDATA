@@ -83,7 +83,7 @@ jobs:
     needs: [ precommit, pylint, devops ]
     strategy:
       matrix:
-        python-version: ["3.11", "3.13.12"]
+        python-version: ["3.13", "3.14"]
     runs-on: ubuntu-latest
     env:
       NUMBA_DISABLE_JIT: 1
@@ -115,10 +115,10 @@ jobs:
     strategy:
       matrix:
         platform: [ubuntu-latest, macos-15-intel, macos-14, windows-latest]
-        python-version: ["3.11", "3.13.12"]
+        python-version: ["3.13", "3.14"]
         exclude:
           - platform: macos-14
-            python-version: "3.11"
+            python-version: "3.13"
     runs-on: ${{ matrix.platform }}
     timeout-minutes: ${{ startsWith(matrix.platform, 'windows-') && 115 || 90 }}
     steps:
@@ -156,7 +156,7 @@ jobs:
     strategy:
       matrix:
         platform: [ubuntu-latest, macos-15-intel, macos-14, windows-latest]
-        python-version: ["3.11", "3.13.12"]
+        python-version: ["3.13", "3.14"]
       fail-fast: false
     runs-on: ${{ matrix.platform }}
     steps:
@@ -193,7 +193,7 @@ jobs:
           NUMBA_OPT: 1
         run: python -m pytest --durations=10 -p no:unraisableexception -We tests/devops_tests/test_notebooks.py
 
-      - if: ${{ matrix.platform == 'ubuntu-latest' && matrix.python-version == '3.13.12'}}
+      - if: ${{ matrix.platform == 'ubuntu-latest' && matrix.python-version == '3.14'}}
         run: |
           mkdir -p /home/runner/work/_temp/_github_home/figures
           rm /tmp/pytest-of-runner/pytest-current/test_run_notebooks_examples_Pycurrent
@@ -208,7 +208,7 @@ jobs:
       #   with:
       #     limit-access-to-actor: true
 
-      - if: ${{ github.ref == 'refs/heads/main' && matrix.platform == 'ubuntu-latest' && matrix.python-version == '3.13.12'}}
+      - if: ${{ github.ref == 'refs/heads/main' && matrix.platform == 'ubuntu-latest' && matrix.python-version == '3.14'}}
         uses: eine/tip@master
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

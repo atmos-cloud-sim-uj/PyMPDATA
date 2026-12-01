@@ -29,7 +29,7 @@ jobs:
       matrix:
         platform: [macos-15-intel, macos-14, ubuntu-latest]
         mpi: [ 'mpich', 'openmpi', 'intelmpi']
-        python-version: ["3.10"]
+        python-version: ["3.14"]
         exclude:
           # as of time of writing, mpi4py/setup-mpi does not support it
           - platform: macos-15-intel
@@ -46,11 +46,7 @@ jobs:
             mpi: mpich
           - platform: macos-14
             mpi: mpich
-            
-          # HDF5_MPI expects arm architecture with python 3.12 on macos
-          - platform: macos-15-intel
-            python-version: '3.12'
-
+          
     runs-on: ${{ matrix.platform }}
     steps:
         - uses: actions/checkout@v2
@@ -106,7 +102,7 @@ jobs:
         # platform: [macos-15-intel, macos-14, ubuntu-latest]
         platform: [macos-14, ubuntu-latest]
         mpi: [ 'mpich', 'openmpi', 'intelmpi']
-        python-version: ["3.10"]
+        python-version: ["3.14"]
         disable-jit: [1, 0]
         mpi-np: [1, 2, 3]
         exclude:
@@ -125,10 +121,6 @@ jobs:
           #  mpi: mpich
           - platform: macos-14
             mpi: mpich
-            
-          # HDF5_MPI expects arm architecture with python 3.12 on macos
-          # - platform: macos-15-intel
-          #  python-version: '3.12'
             
       fail-fast: false
 
