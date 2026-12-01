@@ -7,7 +7,7 @@ local_scheme = "no-local-version"
 version_scheme = "post-release"
 
 [build-system]
-requires = ['setuptools==80.3.1', 'setuptools-scm==8.3.1']
+requires = ['setuptools==84.0', 'setuptools-scm==10.3']
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -28,7 +28,7 @@ classifiers = [
         "Topic :: Scientific/Engineering :: Physics"
 ]
 dependencies = [
-    "numba<0.57.0",
+    "numba",
     "numpy",
     "numba_mpi>=0.30",
     "PyMPDATA",
